@@ -79,6 +79,11 @@ color-theme: aldine
 # flags - Always use flag/modal system on all screen sizes
 aside-display-mode: auto
 
+# ASIDE MAX LINES
+# In margin mode, notes longer than this many lines are clipped and get a small
+# "more" link that expands the note in place (click "less" or elsewhere to close).
+aside-max-lines: 3
+
 
 # TYPOGRAPHY & FONTS
 # ────────────────────────────────────────────────────────────────────────

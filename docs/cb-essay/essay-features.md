@@ -141,6 +141,10 @@ Creates margin notes that appear beside your text. Can display just text or incl
    height="250px" %}
 ```
 
+### Long Notes
+
+In margin mode, notes longer than `aside-max-lines` (set in `_data/theme.yml`, default 6) are clipped and show a small **more** link. Clicking it expands the note in place with a light background and shadow, so it never overlaps the notes below. Click **less**, click anywhere else, or press Esc to close it. Short notes are unaffected, and no per-page CSS is needed.
+
 ---
 
 ## Image Aside

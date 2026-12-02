@@ -47,8 +47,90 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Exit early if we don't need flags (use CSS margin layout)
-  if (!shouldUseFlags) return;
+  // Margin layout: clip long notes and add a "more / less" toggle so they
+  // don't run over the notes below them.
+  if (!shouldUseFlags) {
+    var maxLines = parseFloat('{{ site.data.theme.aside-max-lines | default: 6 }}') || 6;
+    document.documentElement.style.setProperty('--aside-max-lines', maxLines);
+
+    var toggles = [];
+
+    asides.forEach(function (aside) {
+      // Wrap content so the clip applies to the text, not the toggle button
+      var body = document.createElement('span');
+      body.className = 'aside-body';
+      while (aside.firstChild) body.appendChild(aside.firstChild);
+      aside.appendChild(body);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'aside-toggle';
+      btn.textContent = 'more';
+      btn.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      aside.appendChild(btn);
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (aside.classList.contains('aside-expanded')) {
+          collapse(aside);
+        } else {
+          collapseAll();
+          expand(aside);
+        }
+      });
+
+      toggles.push({ aside: aside, body: body, btn: btn });
+    });
+
+    function expand(aside) {
+      var btn = aside.querySelector('.aside-toggle');
+      aside.classList.add('aside-expanded');
+      btn.textContent = 'less';
+      btn.setAttribute('aria-expanded', 'true');
+    }
+
+    function collapse(aside) {
+      var btn = aside.querySelector('.aside-toggle');
+      aside.classList.remove('aside-expanded');
+      btn.textContent = 'more';
+      btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function collapseAll() {
+      asides.forEach(function (a) {
+        if (a.classList.contains('aside-expanded')) collapse(a);
+      });
+    }
+
+    // Show a toggle only on notes that actually overflow the clip height
+    function measure() {
+      toggles.forEach(function (t) {
+        if (t.aside.classList.contains('aside-expanded')) return;
+        t.aside.classList.add('aside-clamped');
+        var overflows = t.body.scrollHeight > t.body.clientHeight + 1;
+        t.aside.classList.toggle('aside-clamped', overflows);
+        t.btn.hidden = !overflows;
+      });
+    }
+
+    // Click anywhere outside an open note, or press Escape, to close it
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.aside.aside-expanded')) collapseAll();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') collapseAll();
+    });
+
+    var resizeTimer;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { collapseAll(); measure(); }, 150);
+    });
+    window.addEventListener('load', measure); // web fonts change line breaks
+    measure();
+    return;
+  }
 
   // Build a Bootstrap modal shell once
   var modalEl = document.createElement('div');
